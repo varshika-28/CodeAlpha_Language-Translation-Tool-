@@ -4,7 +4,7 @@
 > Developed as part of the **CodeAlpha Artificial Intelligence Internship**.
 
 ![Python](https://img.shields.io/badge/Python-3.9%2B-blue)
-![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
+![Status](https://img.shields.io/badge/Status-Implemented-brightgreen)
 ![Internship](https://img.shields.io/badge/CodeAlpha-AI%20Internship-green)
 
 ---
@@ -65,14 +65,16 @@ This project was created as a learning exercise to practice:
 
 | Feature | Description | Status |
 |---------|-------------|--------|
-| Text input interface | Users can type or paste text to be translated | `[Update: Implemented / In Progress]` |
-| Source language selection | Users choose the language of the input text | `[Update: Implemented / In Progress]` |
-| Target language selection | Users choose the language to translate into | `[Update: Implemented / In Progress]` |
-| Translation API integration | Connects to an external translation service | `[Update: Implemented / In Progress]` |
-| Send text and receive translation | Input is sent to the API and the response is received | `[Update: Implemented / In Progress]` |
-| Display translated result | Translated text is shown to the user | `[Update: Implemented / In Progress]` |
-| Basic error handling | Friendly messages for common problems | `[Update: Implemented / In Progress]` |
-| Secure credential handling | API key is read from an environment variable | `[Update: Implemented / In Progress]` |
+| Text input interface | Users can type or paste text with a live 500-byte counter | Implemented |
+| Source language selection | Users choose the language of the input text (16 languages) | Implemented |
+| Target language selection | Users choose the language to translate into (16 languages) | Implemented |
+| Translation API integration | Connects over HTTPS to the MyMemory Translation API | Implemented |
+| Send text and receive translation | Input is sent to the API and the translated text is extracted | Implemented |
+| Display translated result | Translated text is shown in a read-only output area | Implemented |
+| Clear button | Resets input, output, and status messages | Implemented |
+| Copy to clipboard | Copies translated output using `pyperclip` | Implemented |
+| Basic error handling | Plain-language messages for empty input, 500-byte limit, same language, network, timeout, and quota errors | Implemented |
+| Secure credential handling | Optional `MYMEMORY_EMAIL` and `MYMEMORY_API_KEY` loaded from `.env` | Implemented |
 
 Additional ideas that are **not** part of the current scope are listed under [Future Enhancements](#future-enhancements).
 
@@ -83,10 +85,12 @@ Additional ideas that are **not** part of the current scope are listed under [Fu
 | Technology | Purpose |
 |------------|---------|
 | **Python 3.9+** | Main programming language |
-| **GUI / Web framework** | `[Placeholder: e.g., Tkinter, Streamlit, Flask — replace with your choice]` |
-| **Translation API** | `[Placeholder: e.g., Google Cloud Translation API, Microsoft Translator — replace with your provider]` |
-| **HTTP library** | `[Placeholder: e.g., requests — or the provider's official client library]` |
-| **python-dotenv** *(optional)* | Loads environment variables from a local `.env` file |
+| **Streamlit** | Browser-based user interface |
+| **MyMemory Translation API** | External pre-trained translation service (`https://api.mymemory.translated.net/get`) |
+| **requests** | Sends HTTPS requests to the MyMemory API |
+| **python-dotenv** | Loads optional environment variables from a local `.env` file |
+| **pyperclip** | Copies translated output to the system clipboard |
+| **unittest** | Automated unit testing for validation and API error handling |
 | **Git & GitHub** | Version control and project hosting |
 
 ---
@@ -125,33 +129,39 @@ The diagram below shows how data moves through the application.
 The following is a **suggested** folder structure. Adjust it to match your actual project.
 
 ```text
-language-translation-tool/
+CodeAlpha_Language-Translation-Tool-/
 │
 ├── src/                      # Application source code
-│   ├── main.py               # Entry point of the application
-│   ├── translator.py         # Logic for communicating with the translation API
-│   ├── ui.py                 # User interface code
-│   └── config.py             # Loads settings and environment variables
+│   ├── __init__.py           # Marks src as a Python package
+│   ├── main.py               # Entry point of the Streamlit application
+│   ├── ui.py                 # Streamlit user interface
+│   ├── translator.py         # MyMemory API client, validation, and error handling
+│   ├── config.py             # Loads .env settings and request limits
+│   └── languages.py          # Supported language names and ISO codes
+│
+├── tests/                    # Automated unit tests
+│   ├── __init__.py           # Marks tests as a Python package
+│   └── test_translator.py    # unittest suite for validation and API error handling
 │
 ├── assets/
-│   └── screenshots/          # Screenshots used in this README
+│   └── screenshots/          # Screenshots captured from the running app
 │
-├── tests/                    # Test files (optional)
-│
-├── .env.example              # Template showing required variables (no real keys)
+├── .env.example              # Safe template showing optional environment variables
 ├── .gitignore                # Files and folders Git should ignore
 ├── requirements.txt          # Python dependencies
-├── LICENSE                   # License file (add only after you choose a license)
+├── PRD.md                    # Product Requirements Document
 └── README.md                 # Project documentation
 ```
 
 | Path | Description |
 |------|-------------|
-| `src/main.py` | Starts the application |
-| `src/translator.py` | Handles requests to and responses from the API |
-| `src/ui.py` | Contains the user interface |
-| `src/config.py` | Reads configuration and environment variables |
-| `.env.example` | Safe template for environment variables |
+| `src/main.py` | Starts the Streamlit application |
+| `src/ui.py` | Contains the browser-based user interface |
+| `src/translator.py` | Validates input and handles MyMemory API requests/responses |
+| `src/config.py` | Reads configuration and optional `.env` variables |
+| `src/languages.py` | Maps language names to MyMemory ISO/RFC3066 codes |
+| `tests/test_translator.py` | Unit tests using Python's built-in `unittest` |
+| `.env.example` | Safe template for optional MyMemory environment variables |
 | `requirements.txt` | Lists the packages to install |
 
 ---
@@ -163,8 +173,7 @@ Before you begin, make sure you have the following:
 - **Python 3.9 or higher** — [Download Python](https://www.python.org/downloads/)
 - **pip** (included with Python)
 - **Git** — [Download Git](https://git-scm.com/downloads)
-- **An account and API key** for your chosen translation provider `[Placeholder: API provider]`
-- An active internet connection
+- An active internet connection (MyMemory's free anonymous tier works without an API key for up to 5,000 characters/day)
 
 Check your installed versions in **Command Prompt** or **PowerShell**:
 
@@ -224,36 +233,11 @@ pip install -r requirements.txt
 
 ## API Configuration
 
-This project needs an API key from a translation provider. **Never write your API key directly in the source code and never commit it to GitHub.**
+This project uses the **MyMemory Translation API** (`https://api.mymemory.translated.net/get`), which works **without an API key** in anonymous mode (up to **5,000 characters/day** and **500 UTF-8 bytes per request**).
 
-### Step 1: Get your API credentials
+If you want a higher daily quota (**50,000 characters/day**), you can optionally configure your email address (and optional private key) in a local `.env` file. **Never write credentials directly in source code and never commit `.env` to GitHub.**
 
-1. Create an account with your chosen provider `[Placeholder: API provider]`.
-2. Enable the translation service in the provider's dashboard.
-3. Generate an API key (or follow the provider's authentication instructions).
-4. Review the provider's pricing and free-tier limits.
-
-### Step 2: Store credentials as environment variables
-
-You can use **one** of the following methods.
-
-#### Option A: Set a variable for the current session (Windows)
-
-**Command Prompt:**
-
-```bash
-set TRANSLATION_API_KEY=your_api_key_here
-```
-
-**PowerShell:**
-
-```powershell
-$env:TRANSLATION_API_KEY="your_api_key_here"
-```
-
-This value lasts only until you close the terminal.
-
-#### Option B: Use a `.env` file (recommended for local development)
+### Step 1: Create a `.env` file (optional)
 
 1. Copy the example file:
 
@@ -261,17 +245,22 @@ This value lasts only until you close the terminal.
    copy .env.example .env
    ```
 
-2. Open `.env` in a text editor and fill in your own value:
+2. Open `.env` in a text editor and update the values:
 
    ```text
-   TRANSLATION_API_KEY=your_api_key_here
+   MYMEMORY_EMAIL=your_real_email@example.com
+   MYMEMORY_API_KEY=
    ```
 
-> The variable name `TRANSLATION_API_KEY` is a placeholder. Use the exact names your code reads. Some providers may also need extra values such as a region or endpoint.
+### Step 2: Set environment variables for a single PowerShell session (alternative)
+
+```powershell
+$env:MYMEMORY_EMAIL="your_real_email@example.com"
+```
 
 ### Step 3: Protect your credentials
 
-Make sure `.gitignore` contains at least:
+Make sure `.gitignore` contains:
 
 ```text
 .env
@@ -293,21 +282,28 @@ __pycache__/
 1. Open a terminal in the project folder.
 2. Activate the virtual environment:
 
-   ```bash
-   venv\Scripts\activate
+   ```powershell
+   venv\Scripts\Activate.ps1
    ```
 
-3. Confirm your API key is configured (see [API Configuration](#api-configuration)).
-4. Start the application:
+3. *(Optional)* Confirm your `.env` file is configured if you want the 50,000 chars/day tier.
+4. Start the Streamlit application:
 
-   ```bash
-   python src/main.py
+   ```powershell
+   streamlit run src/main.py
    ```
 
-> **Note:** If you use a web-based framework such as Streamlit or Flask, the run command may differ. Replace the command above with the one your project uses. For example:
-> ```bash
-> streamlit run src/main.py
-> ```
+   Or run directly without activating the virtual environment:
+
+   ```powershell
+   venv\Scripts\streamlit.exe run src/main.py
+   ```
+
+5. Run the automated unit tests:
+
+   ```powershell
+   venv\Scripts\python.exe -m unittest discover -s tests -v
+   ```
 
 ---
 
@@ -405,13 +401,11 @@ The application is intended to handle the situations below. Confirm each one aga
 
 - Automatic source language detection
 - Translation history
-- Copy-to-clipboard button
 - Support for translating text files
 - Text-to-speech for translated output
 - Light and dark themes
 - Support for more languages
-- Unit tests for API and error handling logic
-- Deployment as a web application
+- Deployment as a hosted web application
 
 ---
 
@@ -471,7 +465,7 @@ If you decide to add a license:
 ## Acknowledgements
 
 - [CodeAlpha](https://www.codealpha.tech/) for the internship opportunity and project guidance.
-- The documentation of the translation API provider `[Placeholder: API provider]`.
+- [MyMemory Translation API](https://mymemory.translated.net/doc/spec.php) documentation.
 
 ---
 

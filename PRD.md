@@ -6,8 +6,8 @@
 
 | Field | Details |
 |-------|---------|
-| **Document Version** | 1.0 (Draft) |
-| **Document Status** | Draft, pending review |
+| **Document Version** | 1.0 |
+| **Document Status** | Implemented (v1.0) |
 | **Author** | `[Your Name]` |
 | **Program** | CodeAlpha Artificial Intelligence Internship |
 | **Last Updated** | `[Date]` |
@@ -22,7 +22,7 @@ The project is developed as a task in the CodeAlpha Artificial Intelligence Inte
 
 > **Important:** No model training, fine-tuning, or dataset preparation is part of this project. All translation is performed by an external, pre-trained service.
 
-**Current project status:** Planning. No API provider has been finally selected and no API integration has been completed at the time of writing this document.
+**Current project status:** Implemented and tested using Streamlit and the MyMemory Translation API.
 
 ---
 
@@ -160,7 +160,7 @@ Priority key: **Must** = mandatory CodeAlpha requirement or essential for it to 
 | NFR-6 | Readability | Code shall include meaningful names and comments, following PEP 8 style guidelines. |
 | NFR-7 | Portability | The application shall run on Windows with Python 3.9 or higher. (Other operating systems are not formally tested.) |
 | NFR-8 | Documentation | A README and this PRD shall be provided. |
-| NFR-9 | Input limit | Maximum input length shall be defined during implementation based on the chosen provider's per-request limit. `[Value pending provider selection]` |
+| NFR-9 | Input limit | Maximum input length is **500 UTF-8 bytes per request** (MyMemory `GET ?q=` limit). |
 | NFR-10 | Cost | The project shall use a free tier or free credits where possible. Usage limits are determined by the provider. |
 
 ---
@@ -172,13 +172,13 @@ Only Python is fixed. All other choices are **pending** until the intern decides
 | Layer | Option(s) | Decision |
 |-------|-----------|----------|
 | Programming language | Python 3.9+ | **Selected** |
-| User interface | Tkinter (desktop), Streamlit (web-style), Flask (web) | **Pending** |
-| HTTP / API access | `requests` library, or the provider's official Python client | **Pending** |
-| Translation API | See Section 10 | **Pending** |
-| Environment variable loading | `os.environ`, optionally `python-dotenv` | **Pending** |
-| Text-to-speech (optional) | `pyttsx3` (offline), `gTTS` (online), or the provider's TTS service | **Pending, only if optional feature is built** |
-| Clipboard (optional) | Built-in features of the chosen UI framework, or `pyperclip` | **Pending, only if optional feature is built** |
-| Testing | `unittest` or `pytest` | **Pending** |
+| User interface | Streamlit (browser-based) | **Selected** |
+| HTTP / API access | `requests` library | **Selected** |
+| Translation API | MyMemory Translation API (`https://api.mymemory.translated.net/get`) | **Selected** |
+| Environment variable loading | `os.environ` + `python-dotenv` | **Selected** |
+| Text-to-speech (optional) | Deferred (excluded from v1.0) | **Deferred** |
+| Clipboard (optional) | `pyperclip` | **Selected (Copy to Clipboard)** |
+| Testing | `unittest` (built-in) | **Selected** |
 | Version control | Git and GitHub | **Selected** |
 | Dependency management | `pip` and `requirements.txt`, with a virtual environment (`venv`) | **Selected** |
 
@@ -216,8 +216,8 @@ The final provider is **pending**. Details such as pricing, free-tier limits, an
 | Authentication method | API key, token, or other? How complex is it to set up? |
 | Terms of use | Is it permitted for this type of student project? |
 
-**Selected provider:** `[Pending]`
-**Date of decision:** `[Pending]`
+**Selected provider:** MyMemory Translation API (`https://api.mymemory.translated.net/get`)
+**Date of decision:** 2026-12-01
 
 ### 10.3 Integration Requirements
 
@@ -237,11 +237,11 @@ The final provider is **pending**. Details such as pricing, free-tier limits, an
 
 | Item | Status |
 |------|--------|
-| Provider selected | Not yet |
-| API account created | Not yet |
-| Credentials configured | Not yet |
-| Integration implemented | Not yet |
-| Integration tested | Not yet |
+| Provider selected | Completed (MyMemory Translation API) |
+| API account created | Optional (anonymous mode works; `MYMEMORY_EMAIL` supported for 50k chars/day) |
+| Credentials configured | Optional via `.env` (`MYMEMORY_EMAIL`, `MYMEMORY_API_KEY`) |
+| Integration implemented | Completed (`src/translator.py`) |
+| Integration tested | Completed (`tests/test_translator.py` + live API verification) |
 
 *This table must be updated as work progresses.*
 
@@ -465,4 +465,4 @@ language-translation-tool/
 | SEC-4 | A `.env.example` file with placeholder values only shall be provided so others know which variables are needed. |
 | SEC-5 | All communication with the API shall use HTTPS. |
 | SEC-6 | The application shall not print or log API keys. |
-| SEC-7 | If a key is accidentally committed
+| SEC-7 | If a key is accidentally committed, revoke the exposed key immediately and rotate credentials. |
