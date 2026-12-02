@@ -428,8 +428,8 @@ The application is intended to handle the situations below. Confirm each one aga
 | **Organization** | CodeAlpha |
 | **Internship Program** | Artificial Intelligence Internship |
 | **Project / Task** | Language Translation Tool |
-| **Intern Name** | `[Your Name]` |
-| **Internship Duration** | `[Start Date] – [End Date]` |
+| **Intern Name** | `Varshika G` |
+| **Internship Duration** | `20 November 2026 – 20 December 2026` |
 
 This project was completed as a task for the CodeAlpha Artificial Intelligence Internship. It demonstrates practical skills in Python programming, API integration, user interface design, and documentation.
 
@@ -439,12 +439,12 @@ This project was completed as a task for the CodeAlpha Artificial Intelligence I
 
 | Detail | Information |
 |--------|-------------|
-| **Repository Name** | `[your-repository-name]` |
-| **Repository URL** | `https://github.com/[your-username]/[your-repository-name]` |
-| **Author** | `[Your Name]` |
-| **GitHub Profile** | `https://github.com/[your-username]` |
-| **LinkedIn** *(optional)* | `[Your LinkedIn URL]` |
-| **Contact** *(optional)* | `[Your Email]` |
+| **Repository Name** | `CodeAlpha_Language-Translation-Tool` |
+| **Repository URL** | `https://github.com/varshika-28/CodeAlpha_Language-Translation-Tool` |
+| **Author** | `Varshika` |
+| **GitHub Profile** | `https://github.com/varshika-28` |
+| **LinkedIn** *(optional)* | `https://www.linkedin.com/in/varshika-g-7a7a833a2/` |
+| **Contact** *(optional)* | `sec24cb078@sairamtap.edu.in` |
 
 ---
 
